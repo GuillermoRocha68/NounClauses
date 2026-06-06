@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Noun Clauses</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind Configuration for Custom Colors & Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        neon: {
+                            blue: '#00f3ff',
+                            purple: '#bc13fe',
+                            green: '#00ff66',
+                            red: '#ff003c'
+                        },
+                        dark: {
+                            bg: '#0a0f1a',
+                            panel: '#111827',
+                            border: '#1f2937'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3)',
+                        'neon-purple': '0 0 10px rgba(188, 19, 254, 0.5)',
+                        'neon-green': '0 0 10px rgba(0, 255, 102, 0.5)',
+                        'neon-red': '0 0 10px rgba(255, 0, 60, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0f1a;
+            background-image: radial-gradient(circle at 50% 0%, #1a233a 0%, #0a0f1a 70%);
+            color: #e2e8f0;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0f1a; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Form Inputs */
+        input[type="text"], input[type="date"], textarea {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #374151;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        input[type="text"]:focus, input[type="date"]:focus, textarea:focus {
+            outline: none;
+            border-color: #00f3ff;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        /* Custom Radio Buttons */
+        .custom-radio input[type="radio"] {
+            display: none;
+        }
+        .custom-radio label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #374151;
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+        .custom-radio label:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .custom-radio input[type="radio"]:checked + label {
+            border-color: #00f3ff;
+            background: rgba(0, 243, 255, 0.1);
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+        
+        .correct-answer { border-color: #00ff66 !important; background: rgba(0, 255, 102, 0.1) !important; }
+        .incorrect-answer { border-color: #ff003c !important; background: rgba(255, 0, 60, 0.1) !important; }
+
+        .hidden-section { display: none; }
+        
+        /* Audio Player Styling */
+        audio {
+            width: 100%;
+            height: 40px;
+            border-radius: 8px;
+            outline: none;
+        }
+        audio::-webkit-media-controls-panel {
+            background-color: #1f2937;
+        }
+        audio::-webkit-media-controls-play-button,
+        audio::-webkit-media-controls-mute-button {
+            filter: invert(1);
+        }
+        audio::-webkit-media-controls-current-time-display,
+        audio::-webkit-media-controls-time-remaining-display {
+            color: #00f3ff;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-neon-blue selection:text-black">
+
+    <!-- Header & Progress -->
+    <header class="fixed top-0 w-full z-50 glass-panel border-b border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="font-heading text-2xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-purple">
+                MR. ROCHA'S ENGLISH CLASS
+            </h1>
+            <div id="user-display" class="hidden text-sm text-gray-400">
+                <span id="display-name" class="text-white font-semibold"></span> | <span id="display-date"></span>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="h-1 w-full bg-gray-800">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-neon-blue via-neon-purple to-neon-blue w-0 transition-all duration-500 ease-out shadow-neon-blue"></div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 pt-24 pb-32">
+        
+        <!-- Registration Section -->
+        <section id="sec-intro" class="glass-panel p-8 rounded-2xl max-w-md mx-auto mt-20 text-center transform transition-all">
+            <h2 class="font-heading text-3xl mb-2 text-white">System Access</h2>
+            <p class="text-gray-400 mb-8 text-sm">Please identify yourself to begin the assessment.</p>
+            
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-sm font-medium text-neon-blue mb-1">Cadet / Student Name</label>
+                    <input type="text" id="user-name" placeholder="Enter your full name" class="w-full p-3 rounded-lg text-white" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-neon-blue mb-1">Current Date</label>
+                    <input type="date" id="user-date" class="w-full p-3 rounded-lg text-white" required>
+                </div>
+                <button onclick="startApp()" class="w-full mt-6 py-3 px-4 bg-neon-blue text-black font-bold rounded-lg hover:bg-cyan-300 transition-colors shadow-neon-blue uppercase tracking-wider">
+                    Initialize Protocol
+                </button>
+            </div>
+            <div id="intro-error" class="text-neon-red text-sm mt-4 hidden">Please complete all fields to proceed.</div>
+        </section>
+
+        <!-- Activity 1: Lesson -->
+        <section id="sec-act1" class="hidden-section glass-panel p-6 md:p-10 rounded-2xl">
+            <div class="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
+                <span class="bg-neon-purple text-white px-3 py-1 rounded text-sm font-bold tracking-widest">ACTIVITY 1</span>
+                <h2 class="font-heading text-3xl text-white">Lesson 22: Incomplete Noun Clauses</h2>
+            </div>
+
+            <div class="prose prose-invert max-w-none text-gray-300 space-y-6 leading-relaxed text-lg">
+                <p>Noun clauses are the third type of subordinate clause. They begin with noun-clause markers. Noun clauses that are formed from statements begin with the noun-clause marker <strong class="text-neon-blue">that</strong>. Noun clauses formed from yes/no questions begin with the noun-clause markers <strong class="text-neon-blue">whether</strong> or <strong class="text-neon-blue">if</strong>. Those formed from information questions begin with wh- words: <strong class="text-neon-blue">what, where, when</strong>, and so on.</p>
+                
+                <div class="bg-dark-panel p-4 rounded-lg border border-gray-700 space-y-2 font-mono text-sm">
+                    <p>Dr. Hopkins' office is in this building. (statement) <br><span class="text-neon-green">→ I'm sure that Dr. Hopkins' office is in this building.</span></p>
+                    <p>Is Dr. Hopkins' office on this floor? (yes/no question) <br><span class="text-neon-green">→ I don't know if (whether) Dr. Hopkins' office is on this floor.</span></p>
+                    <p>Where is Dr. Hopkins' office? (information question) <br><span class="text-neon-green">→ Please tell me where Dr. Hopkins' office is.</span></p>
+                </div>
+
+                <p>Notice that the word order in direct questions is <span class="text-neon-red font-bold">not</span> the same as it is in noun clauses. The noun clause follows statement word order (<span class="text-neon-blue">subject + verb</span>), not question word order (auxiliary + subject + main verb). Often one of the distractors for noun-clause items will incorrectly follow question word order.</p>
+
+                <div class="bg-dark-panel p-4 rounded-lg border border-red-900/50 space-y-2 font-mono text-sm">
+                    <p class="text-gray-500 line-through">*I don't know what is her name. (Incorrect)</p>
+                    <p class="text-neon-green">I don't know what her name is. (Correct)</p>
+                    <p class="text-gray-500 line-through mt-2">*She called him to ask what time did his party start. (Incorrect)</p>
+                    <p class="text-neon-green">She called him to ask what time his party started. (Correct)</p>
+                </div>
+
+                <p>Noun clauses function exactly as nouns do: as <strong>subjects</strong>, as <strong>direct objects</strong>, or as <strong>complements</strong> after the verb to be.</p>
+
+                <ul class="list-disc pl-6 space-y-2">
+                    <li><span class="text-neon-blue underline">When the meeting will be held</span> has not been decided. (subject)</li>
+                    <li>The weather announcer said <span class="text-neon-blue underline">that there will be thunderstorms</span>. (direct object)</li>
+                    <li>This is <span class="text-neon-blue underline">what you need</span>. (after to be)</li>
+                </ul>
+
+                <p>Notice that when the noun clause is the subject of a sentence, the verb in the main clause does not have a noun or pronoun subject. In Structure items, the noun-clause marker, along with any other part of the noun clause—subject, verb, and so on—may be missing from the stem, or the whole noun clause may be missing.</p>
+                
+                <div class="mt-8 border-t border-gray-700 pt-6">
+                    <h3 class="font-heading text-xl text-white mb-4">Reference Material</h3>
+                    <div class="bg-black/50 p-2 rounded-xl border border-gray-700 inline-block">
+                        <!-- Image Fallback included as requested -->
+                        <img src="image1.png" alt="Grammar structure reference" class="rounded-lg max-w-full h-auto object-contain" onerror="this.onerror=null; this.src='https://placehold.co/600x400/1a233a/00f3ff?text=Reference+Image+Missing\n(image1.png)';">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 flex justify-end">
+                <button onclick="checkAndAdvance('act1')" class="py-2 px-6 bg-gray-700 hover:bg-gray-600 text-white rounded shadow-md transition-colors">Mark as Read & Continue</button>
+            </div>
+        </section>
+
+        <!-- Activity 2: Exercise 22 -->
+        <section id="sec-act2" class="hidden-section glass-panel p-6 md:p-10 rounded-2xl">
+            <div class="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
+                <span class="bg-neon-purple text-white px-3 py-1 rounded text-sm font-bold tracking-widest">ACTIVITY 2</span>
+                <h2 class="font-heading text-3xl text-white">Exercise 22: Structure Problems</h2>
+            </div>
+            <p class="text-gray-400 mb-8 italic">Directions: Choose the one option that correctly completes the sentence. Once you check your answers, they cannot be changed.</p>
+
+            <div id="quiz-act2" class="space-y-8">
+                <!-- Dynamically populated via JS to keep HTML clean, but structured here for clarity -->
+            </div>
+
+            <div class="mt-10 flex justify-between items-center bg-black/30 p-4 rounded-lg border border-gray-800">
+                <div id="feedback-act2" class="text-lg font-heading font-bold text-transparent bg-clip-text"></div>
+                <button id="btn-check-act2" onclick="checkQuiz('act2')" class="py-3 px-8 bg-neon-blue text-black font-bold rounded hover:bg-cyan-300 transition-colors shadow-neon-blue uppercase">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Activity 3: Writing Exercise -->
+        <section id="sec-act3" class="hidden-section glass-panel p-6 md:p-10 rounded-2xl">
+            <div class="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
+                <span class="bg-neon-purple text-white px-3 py-1 rounded text-sm font-bold tracking-widest">ACTIVITY 3</span>
+                <h2 class="font-heading text-3xl text-white">Advanced Writing (C1 Level)</h2>
+            </div>
+            <p class="text-gray-400 mb-4">Directions: Write 15 sentences using noun clauses based on the prompts. This is a C1 level task.</p>
+            <div class="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg mb-8 text-blue-200 text-sm">
+                <strong class="text-neon-blue">Evaluation Protocol:</strong> Because language is creative, the system cannot auto-grade sentences. Write your sentence, then click "Reveal Model Answer". You must honestly evaluate if your structure matches the C1 requirements by clicking "Correct" or "Incorrect".
+            </div>
+
+            <div id="writing-act3" class="space-y-6">
+                <!-- Dynamically populated via JS -->
+            </div>
+
+            <div class="mt-10 flex justify-between items-center bg-black/30 p-4 rounded-lg border border-gray-800">
+                <div id="feedback-act3" class="text-lg font-heading font-bold text-transparent bg-clip-text"></div>
+                <button id="btn-check-act3" onclick="finalizeSelfEval('act3')" class="py-3 px-8 bg-neon-blue text-black font-bold rounded hover:bg-cyan-300 transition-colors shadow-neon-blue uppercase hidden">Submit Evaluation</button>
+            </div>
+        </section>
+
+        <!-- Activity 4: TOEFL Reading -->
+        <section id="sec-act4" class="hidden-section glass-panel p-6 md:p-10 rounded-2xl relative">
+            <!-- Timer Overlay -->
+            <div class="absolute top-6 right-6 flex items-center gap-4 bg-black/60 p-3 rounded-lg border border-neon-red shadow-neon-red z-10">
+                <span id="timer-display" class="font-mono text-2xl text-neon-red font-bold tracking-widest">09:00</span>
+                <button id="btn-start-timer" onclick="startTimer()" class="px-4 py-1 bg-neon-red text-white text-sm font-bold rounded hover:bg-red-600 transition">START TIMER</button>
+            </div>
+
+            <div class="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4 pr-48">
+                <span class="bg-neon-purple text-white px-3 py-1 rounded text-sm font-bold tracking-widest">ACTIVITY 4</span>
+                <h2 class="font-heading text-3xl text-white">Reading Comprehension (TOEFL ITP Style)</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Reading Text -->
+                <div class="bg-gray-900/50 p-6 rounded-xl border border-gray-700 h-[600px] overflow-y-auto pr-4 text-gray-300 leading-relaxed text-sm md:text-base">
+                    <h3 class="font-heading text-xl text-white mb-4 text-center">The Bioluminescence of Deep-Sea Organisms</h3>
+                    <p class="mb-4 indent-8">In the stygian depths of the world's oceans, where sunlight fails to penetrate, a remarkable biological phenomenon illuminates the abyss: bioluminescence. This biochemical emission of light by living organisms occurs across a vast spectrum of marine taxa, from microscopic dinoflagellates to complex cephalopods and abyssal teleosts (bony fishes). Unlike phosphorescence, which requires prior absorption of light, bioluminescence is generated by a chemiluminescent reaction within the organism. Typically, this involves the oxidation of a light-emitting molecule, generically termed a luciferin, catalyzed by an enzyme known as a luciferase. The precise chemical structures of these molecules vary considerably among different phylogenetic lineages, suggesting that bioluminescence has evolved independently at least forty times in marine environments.</p>
+                    
+                    <p class="mb-4 indent-8">The ecological functions of bioluminescence in the bathypelagic and abyssopelagic zones are multifaceted and crucial for survival. Predation, defense, and intraspecific communication are the primary drivers of this trait. For instance, the anglerfish utilizes a glowing esca (a lure at the end of a modified dorsal fin spine) to attract unwary prey into its cavernous maw. Conversely, many prey species employ bioluminescence as a defense mechanism. Certain deep-sea shrimp, when threatened, expel a cloud of luminescent fluid to blind or confuse predators, analogous to the ink cloud of a shallow-water squid. Furthermore, counterillumination is a sophisticated camouflage strategy used by mesopelagic fish, such as lanternfish. By emitting light from photophores on their ventral surfaces that matches the downwelling ambient light from the surface, these fish eliminate their silhouettes, rendering themselves invisible to predators lurking below.</p>
+                    
+                    <p class="indent-8">Intraspecific communication through bioluminescence is predominantly utilized for mate attraction and recognition. Syllid fireworms, for example, exhibit synchronized bioluminescent swarming behaviors during specific lunar phases to coordinate reproduction. The precise temporal and spatial patterns of light flashes, along with the specific wavelength (usually blue or green, as these travel furthest in seawater), serve as species-specific signals. Studying these organisms presents formidable logistical challenges due to the extreme pressures and inaccessibility of their habitat. However, advancements in remotely operated vehicles (ROVs) and low-light imaging technologies have recently allowed marine biologists to observe these luminous behaviors *in situ*, providing unprecedented insights into the complex ecology of the deep ocean.</p>
+                </div>
+
+                <!-- Questions -->
+                <div class="h-[600px] overflow-y-auto pr-4">
+                     <div id="quiz-act4" class="space-y-6">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center bg-black/30 p-4 rounded-lg border border-gray-800">
+                <div id="feedback-act4" class="text-lg font-heading font-bold text-transparent bg-clip-text"></div>
+                <button id="btn-check-act4" onclick="checkQuiz('act4')" class="py-3 px-8 bg-neon-blue text-black font-bold rounded hover:bg-cyan-300 transition-colors shadow-neon-blue uppercase">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Activity 5: Listening Exercise 9 -->
+        <section id="sec-act5" class="hidden-section glass-panel p-6 md:p-10 rounded-2xl">
+            <div class="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
+                <span class="bg-neon-purple text-white px-3 py-1 rounded text-sm font-bold tracking-widest">ACTIVITY 5</span>
+                <h2 class="font-heading text-3xl text-white">Exercise 9: Listening Comprehension</h2>
+            </div>
+            <p class="text-gray-400 mb-6 italic">Directions: Listen to the dialogs and questions. Decide which choice best answers the question.</p>
+            
+            <div class="bg-black/40 p-4 rounded-lg border border-gray-700 mb-8 flex flex-col gap-2">
+                <label class="text-neon-blue text-sm font-bold">Audio File 1 (Questions 1-7)</label>
+                <!-- Audio player with fallback -->
+                <audio controls class="w-full">
+                    <source src="audio1.mp3" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div class="bg-black/40 p-4 rounded-lg border border-gray-700 mb-8 flex flex-col gap-2">
+                <label class="text-neon-blue text-sm font-bold">Audio File 2 (Questions 8-15)</label>
+                <audio controls class="w-full">
+                    <source src="audio2.mp3" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div id="quiz-act5" class="space-y-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-0">
+                <!-- Dynamically populated via JS -->
+            </div>
+
+            <div class="mt-10 flex justify-between items-center bg-black/30 p-4 rounded-lg border border-gray-800 col-span-full">
+                <div id="feedback-act5" class="text-lg font-heading font-bold text-transparent bg-clip-text"></div>
+                <button id="btn-check-act5" onclick="checkQuiz('act5')" class="py-3 px-8 bg-neon-blue text-black font-bold rounded hover:bg-cyan-300 transition-colors shadow-neon-blue uppercase">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Activity 6: Listening Exercise 10 -->
+        <section id="sec-act6" class="hidden-section glass-panel p-6 md:p-10 rounded-2xl">
+            <div class="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
+                <span class="bg-neon-purple text-white px-3 py-1 rounded text-sm font-bold tracking-widest">ACTIVITY 6</span>
+                <h2 class="font-heading text-3xl text-white">Exercise 10: Causative Verbs & "Used To"</h2>
+            </div>
+            
+            <div class="bg-black/40 p-4 rounded-lg border border-gray-700 mb-8 flex flex-col gap-2">
+                <label class="text-neon-blue text-sm font-bold">Audio File 3 (Questions 1-7)</label>
+                <audio controls class="w-full">
+                    <source src="audio3.mp3" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div class="bg-black/40 p-4 rounded-lg border border-gray-700 mb-8 flex flex-col gap-2">
+                <label class="text-neon-blue text-sm font-bold">Audio File 4 (Questions 8-15)</label>
+                <audio controls class="w-full">
+                    <source src="audio4.mp3" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div id="quiz-act6" class="space-y-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-0">
+                <!-- Dynamically populated via JS -->
+            </div>
+
+            <div class="mt-10 flex justify-between items-center bg-black/30 p-4 rounded-lg border border-gray-800 col-span-full">
+                <div id="feedback-act6" class="text-lg font-heading font-bold text-transparent bg-clip-text"></div>
+                <button id="btn-check-act6" onclick="checkQuiz('act6')" class="py-3 px-8 bg-neon-blue text-black font-bold rounded hover:bg-cyan-300 transition-colors shadow-neon-blue uppercase">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="sec-results" class="hidden-section glass-panel p-6 md:p-10 rounded-2xl">
+            <div class="text-center mb-10">
+                <h2 class="font-heading text-4xl text-transparent bg-clip-text bg-gradient-to-r from-neon-green to-neon-blue font-bold tracking-widest">PERFORMANCE EVALUATION</h2>
+                <p id="final-student-name" class="text-xl text-gray-300 mt-2"></p>
+                <div class="text-6xl font-bold mt-6 text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]" id="final-score-display">0%</div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Chart Area -->
+                <div class="lg:col-span-2 bg-black/40 p-6 rounded-xl border border-gray-700">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+
+                <!-- Recommendations Area -->
+                <div class="bg-black/40 p-6 rounded-xl border border-gray-700">
+                    <h3 class="font-heading text-xl text-neon-purple mb-4 border-b border-gray-700 pb-2">AI-Generated Recommendations</h3>
+                    <ul id="recommendations-list" class="space-y-3 text-sm text-gray-300 list-disc pl-5">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-10 text-center">
+                <button onclick="location.reload()" class="py-3 px-8 bg-gray-700 text-white font-bold rounded hover:bg-gray-600 transition-colors uppercase">Restart Assessment</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Navigation -->
+    <footer id="nav-footer" class="fixed bottom-0 w-full z-40 bg-gray-900/90 border-t border-gray-800 backdrop-blur-md hidden transform transition-transform">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+            <button id="btn-prev" onclick="navigate(-1)" class="py-2 px-6 bg-transparent border border-neon-blue text-neon-blue rounded hover:bg-neon-blue/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+                &larr; Previous
+            </button>
+            <span id="activity-indicator" class="text-gray-400 font-mono text-sm tracking-widest">ACT 1 / 6</span>
+            <button id="btn-next" onclick="navigate(1)" class="py-2 px-6 bg-neon-blue text-black font-bold rounded hover:bg-cyan-300 transition-colors shadow-neon-blue">
+                Next &rarr;
+            </button>
+            <button id="btn-submit" onclick="showResults()" class="hidden py-2 px-6 bg-neon-green text-black font-bold rounded hover:bg-green-400 transition-colors shadow-neon-green">
+                SUBMIT FINAL
+            </button>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        let currentSection = 0; // 0 = intro, 1-6 = activities, 7 = results
+        const totalActivities = 6;
+        let userData = { name: '', date: '' };
+        
+        // Timer State
+        let timerInterval;
+        let timeLeft = 540; // 9 minutes
+        let timerRunning = false;
+
+        // Scores State (percentage)
+        let scores = { act1: 100, act2: 0, act3: 0, act4: 0, act5: 0, act6: 0 };
+        let actChecked = { act1: false, act2: false, act3: false, act4: false, act5: false, act6: false };
+
+        // --- Data Definitions ---
+        
+        // Activity 2 Data (Extracted from prompt)
+        const dataAct2 = [
+            { q: "1. ________________ begin their existence as ice crystals over most of the earth seems likely.", opts: ["(A) Raindrops", "(B) If raindrops", "(C) What if raindrops", "(D) That raindrops"], ans: "D" },
+            { q: "2. Scientists cannot agree on ________________ related to other orders of insects.", opts: ["(A) that fleas are", "(B) how fleas are", "(C) how are fleas", "(D) fleas that are"], ans: "B" },
+            { q: "3. It was in 1875 ________________ joined the staff of the astronomical observatory at Harvard University.", opts: ["(A) that Anna Winlock", "(B) Anna Winlock, who", "(C) as Anna Winlock", "(D) Anna Winlock then"], ans: "A" },
+            { q: "4. ______________ is a narrow strip of woods along a stream in an open grassland.", opts: ["(A) Ecologists use the term 'gallery forest'", "(B) What do ecologists call a 'gallery forest'", "(C) 'Gallery forest' is the term ecologists use", "(D) What ecologists call a 'gallery forest'"], ans: "D" },
+            { q: "5. ______________ developed very rapidly in Alabama primarily because of its rich natural resources.", opts: ["(A) That heavy industry", "(B) Heavy industry", "(C) Heavy industry that was", "(D) When heavy industry"], ans: "B" },
+            { q: "6. ______________ so incredible is that these insects successfully migrate to places that they have never even seen.", opts: ["(A) That makes the monarch butterflies’ migration", "(B) The migration of the monarch butterflies is", "(C) What makes the monarch butterflies’ migration", "(D) The migration of the monarch butterflies, which is"], ans: "C" },
+            { q: "7. Art critics do not all agree on what ______________ a painting great.", opts: ["(A) qualities make", "(B) are the qualities for making", "(C) qualities to make", "(D) do the qualities that make"], ans: "A" },
+            { q: "8. In order to grow vegetables properly, gardeners must know ______________ .", opts: ["(A) what the requirements for each vegetable are", "(B) that the requirements for each vegetable", "(C) what are each vegetable’s requirements", "(D) that is required by each vegetable"], ans: "A" },
+            { q: "9. When ______________ is not known.", opts: ["(A) was the wheel invented", "(B) the invention of the wheel", "(C) inventing the wheel", "(D) the wheel was invented"], ans: "D" },
+            { q: "10. For many years people have wondered ______________ exists elsewhere in the universe.", opts: ["(A) that life", "(B) life which", "(C) whether life", "(D) life as it"], ans: "C" },
+            { q: "11. ______________ of all modern domestic poultry is the red jungle fowl is widely believed.", opts: ["(A) The ancestor", "(B) The ancestor is", "(C) How the ancestor", "(D) That the ancestor"], ans: "D" },
+            { q: "12. ______________ the right side of a person’s brain is dominant, that person is left-handed.", opts: ["(A) That", "(B) If", "(C) Which", "(D) For"], ans: "B" }
+        ];
+
+        // Activity 3 Data (Prompts and Model Answers)
+        const dataAct3 = [
+            { prompt: "Write an affirmative sentence using a noun clause as the subject about climate change.", model: "That global temperatures are rising is an undeniable scientific fact." },
+            { prompt: "Write a negative sentence using a 'wh-' noun clause as an object regarding quantum physics.", model: "I do not understand how particles can exist in multiple states simultaneously." },
+            { prompt: "Write an interrogative sentence asking about a noun clause starting with 'whether'.", model: "Do the researchers know whether the new medication has severe side effects?" },
+            { prompt: "Write an affirmative sentence using a noun clause as a subject complement (after 'to be').", model: "The main issue is that we have run out of funding for the project." },
+            { prompt: "Write a sentence using 'what' in a noun clause acting as a direct object.", model: "The committee finally agreed on what the next steps should be." },
+            { prompt: "Write a negative sentence using a noun clause starting with 'that'.", model: "The board did not announce that the CEO was stepping down." },
+            { prompt: "Write an interrogative sentence using 'where' in a noun clause.", model: "Can you explain where the ancient ruins were discovered?" },
+            { prompt: "Write an affirmative sentence with a noun clause object following a preposition.", model: "We must pay close attention to what the expert is demonstrating." },
+            { prompt: "Write a sentence where a noun clause beginning with 'how' acts as the subject.", model: "How the pyramids were built remains a subject of intense historical debate." },
+            { prompt: "Write a negative sentence containing a noun clause about a future event.", model: "It is not certain when the interstellar probe will reach the next system." },
+            { prompt: "Write an interrogative sentence beginning with 'Is it true that...'", model: "Is it true that artificial intelligence will surpass human cognition by 2050?" },
+            { prompt: "Write an affirmative sentence using 'whoever' in a noun clause.", model: "Whoever solves this complex mathematical theorem will win the prestigious award." },
+            { prompt: "Write a sentence using a noun clause to report someone else's statement (Reported Speech).", model: "The ambassador emphasized that diplomatic relations were improving." },
+            { prompt: "Write a negative sentence using 'if' to introduce a noun clause.", model: "The technician hasn't determined if the core processor needs replacement." },
+            { prompt: "Write a complex sentence containing two different noun clauses.", model: "What baffles me is that they continued the experiment despite the warnings." }
+        ];
+
+        // Activity 4 Data (TOEFL Reading MCQs)
+        const dataAct4 = [
+            { q: "1. What is the primary topic of the passage?", opts: ["(A) The chemical differences between phosphorescence and bioluminescence.", "(B) The evolutionary history of marine invertebrates.", "(C) The mechanisms and ecological purposes of bioluminescence in deep-sea life.", "(D) The challenges of using ROVs in deep ocean exploration."], ans: "C" },
+            { q: "2. The word 'stygian' in paragraph 1 is closest in meaning to:", opts: ["(A) Extremely deep", "(B) Pitch black", "(C) Freezing cold", "(D) Highly pressurized"], ans: "B" },
+            { q: "3. According to paragraph 1, how does bioluminescence differ from phosphorescence?", opts: ["(A) Bioluminescence only occurs in bony fishes.", "(B) Phosphorescence relies on an enzymatic reaction.", "(C) Bioluminescence does not require the prior absorption of external light.", "(D) Phosphorescence has evolved more times than bioluminescence."], ans: "C" },
+            { q: "4. The passage mentions 'luciferin' as:", opts: ["(A) A light-emitting molecule.", "(B) A catalyzing enzyme.", "(C) A type of deep-sea organism.", "(D) A defensive fluid expelled by shrimp."], ans: "A" },
+            { q: "5. According to the passage, the anglerfish uses bioluminescence primarily to:", opts: ["(A) Camouflage itself against the surface light.", "(B) Communicate with potential mates.", "(C) Blind predators.", "(D) Attract prey."], ans: "D" },
+            { q: "6. The defensive mechanism of certain deep-sea shrimp is compared to:", opts: ["(A) The lure of an anglerfish.", "(B) The ink cloud of a shallow-water squid.", "(C) The swarming behavior of fireworms.", "(D) The camouflage of a lanternfish."], ans: "B" },
+            { q: "7. What is 'counterillumination' as described in paragraph 2?", opts: ["(A) Emitting light to attract prey in the dark.", "(B) Producing a sudden flash to blind a predator.", "(C) Matching downward light to erase an organism's silhouette.", "(D) Synchronizing light flashes with lunar phases."], ans: "C" },
+            { q: "8. The word 'maw' in paragraph 2 is closest in meaning to:", opts: ["(A) Stomach", "(B) Mouth", "(C) Fin", "(D) Lure"], ans: "B" },
+            { q: "9. According to paragraph 3, syllid fireworms use bioluminescence for:", opts: ["(A) Defense against predation.", "(B) Navigating the ocean floor.", "(C) Coordinating reproductive behaviors.", "(D) Luring smaller invertebrates."], ans: "C" },
+            { q: "10. Why are blue and green wavelengths predominantly used for intraspecific communication?", opts: ["(A) They are the only colors enzymes can produce.", "(B) They travel the furthest distance in seawater.", "(C) They are invisible to most predators.", "(D) They match the color of downwelling surface light."], ans: "B" },
+            { q: "11. The word 'formidable' in paragraph 3 is closest in meaning to:", opts: ["(A) Unnecessary", "(B) Interesting", "(C) Difficult", "(D) Expensive"], ans: "C" },
+            { q: "12. What has recently enabled biologists to observe bioluminescent behaviors 'in situ'?", opts: ["(A) A decrease in ocean pressure.", "(B) New chemical assays for luciferin.", "(C) The capture and breeding of deep-sea fish.", "(D) Advancements in ROVs and imaging technology."], ans: "D" }
+        ];
+
+        // Activity 5 Data (Exercise 9 Listening)
+        const dataAct5 = [
+            { q: "1. What are they discussing?", opts: ["(A) Road conditions.", "(B) A weather report.", "(C) Motel reservations."], ans: "A" },
+            { q: "2. What will the woman probably do?", opts: ["(A) Go to the concert.", "(B) Listen to jazz on the radio.", "(C) Buy more tickets."], ans: "A" },
+            { q: "3. What is the problem?", opts: ["(A) The man's car is not running.", "(B) The man isn't going to the party.", "(C) The car isn't big enough for four people."], ans: "C" },
+            { q: "4. What does the woman suggest the man do?", opts: ["(A) Stay inside.", "(B) Find his umbrella.", "(C) Look outside."], ans: "A" },
+            { q: "5. Where does this conversation most likely take place?", opts: ["(A) A store.", "(B) A bridge.", "(C) A street."], ans: "B" },
+            { q: "6. What are these people preparing to do?", opts: ["(A) Shop for groceries.", "(B) Leave for a camping trip.", "(C) Go to a circus."], ans: "B" },
+            { q: "7. What does the man want to do?", opts: ["(A) Ask for medicine for his headaches.", "(B) Buy some new frames for his eyeglasses.", "(C) Get different lenses for his glasses."], ans: "C" },
+            { q: "8. What is the woman's profession?", opts: ["(A) Clothing.", "(B) Hair styling.", "(C) Painting."], ans: "C" },
+            { q: "9. What are these people doing?", opts: ["(A) Take a trip.", "(B) Watch television.", "(C) Examine some documents."], ans: "B" },
+            { q: "10. What happened to the man's umbrella?", opts: ["(A) He lent it to someone else.", "(B) It was ruined in the rain.", "(C) He forgot where he left it."], ans: "B" },
+            { q: "11. What is the man looking for?", opts: ["(A) A car.", "(B) A magazine.", "(C) A computer."], ans: "C" },
+            { q: "12. What does the man suggest the woman do?", opts: ["(A) Go directly to business school.", "(B) Look for a job with a big company.", "(C) Start her own business."], ans: "B" },
+            { q: "13. What is the man doing?", opts: ["(A) Playing cards.", "(B) Making dinner.", "(C) Repairing a boat."], ans: "A" },
+            { q: "14. Why can't the man mail the letter?", opts: ["(A) He doesn't have Phyllis's address.", "(B) He's upset with Phyllis.", "(C) He doesn't have a stamp."], ans: "C" },
+            { q: "15. What does the man suggest the woman do?", opts: ["(A) Order a salad.", "(B) Go to another restaurant.", "(C) Put some salt in her soup."], ans: "A" }
+        ];
+
+        // Activity 6 Data (Exercise 10 Listening)
+        const dataAct6 = [
+            { q: "1.", opts: ["(A) Doug is happy to be Rose's friend.", "(B) Doug and Rose are no longer good friends."], ans: "B" },
+            { q: "2.", opts: ["(A) He can do the job as well as a professional.", "(B) He should hire an electrician to do the job."], ans: "B" },
+            { q: "3.", opts: ["(A) This station now plays classical music.", "(B) The station doesn't broadcast anything but news."], ans: "B" },
+            { q: "4.", opts: ["(A) Changing the oil was easy for her.", "(B) The oil didn't need to be changed."], ans: "A" },
+            { q: "5.", opts: ["(A) He's not accustomed to early classes yet.", "(B) His classes are difficult, too."], ans: "A" },
+            { q: "6.", opts: ["(A) She's finally accustomed to roller-skating.", "(B) She doesn't go skating as often as she once did."], ans: "B" },
+            { q: "7.", opts: ["(A) He's going to clean his tie.", "(B) He's going to take his tie to the laundry."], ans: "B" },
+            { q: "8.", opts: ["(A) He moved the poster.", "(B) He no longer likes the poster."], ans: "A" },
+            { q: "9.", opts: ["(A) She may not be able to take a vacation in August.", "(B) She's not sure when the busiest time will be."], ans: "A" },
+            { q: "10.", opts: ["(A) She asked Greg to explain the point.", "(B) She explained the point to Greg."], ans: "A" },
+            { q: "11.", opts: ["(A) He isn't accustomed to his glasses.", "(B) He looks quite different without glasses."], ans: "B" },
+            { q: "12.", opts: ["(A) This type of weather is not new to him.", "(B) He once lived in a very different climate."], ans: "A" },
+            { q: "13.", opts: ["(A) She's going to take a picture of the members of her club.", "(B) Someone is going to photograph her club."], ans: "B" },
+            { q: "14.", opts: ["(A) She's never cooked with it.", "(B) She doesn't feel comfortable using it."], ans: "B" },
+            { q: "15.", opts: ["(A) If the deer will come near them.", "(B) If they can approach the deer."], ans: "B" }
+        ];
+
+        // --- Core Functions ---
+
+        function startApp() {
+            const nameInput = document.getElementById('user-name').value.trim();
+            const dateInput = document.getElementById('user-date').value;
+
+            if (!nameInput || !dateInput) {
+                document.getElementById('intro-error').classList.remove('hidden');
+                return;
+            }
+
+            userData.name = nameInput;
+            userData.date = dateInput;
+
+            document.getElementById('display-name').textContent = userData.name.toUpperCase();
+            document.getElementById('display-date').textContent = userData.date;
+            document.getElementById('user-display').classList.remove('hidden');
+
+            renderAllQuizzes();
+            navigate(1);
+            document.getElementById('nav-footer').classList.remove('hidden');
+        }
+
+        function renderAllQuizzes() {
+            renderQuiz('act2', dataAct2);
+            renderWritingActivity('act3', dataAct3);
+            renderQuiz('act4', dataAct4);
+            renderQuiz('act5', dataAct5);
+            renderQuiz('act6', dataAct6);
+        }
+
+        function renderQuiz(actId, data) {
+            const container = document.getElementById(`quiz-${actId}`);
+            let html = '';
+            
+            data.forEach((item, index) => {
+                html += `
+                    <div class="mb-6 p-4 bg-gray-800/50 rounded-lg border border-gray-700 hover:border-gray-600 transition-colors" id="${actId}-q${index}-container">
+                        <p class="text-white mb-3 text-lg">${item.q}</p>
+                        <div class="space-y-2">
+                `;
+                
+                item.opts.forEach((opt) => {
+                    const letter = opt.match(/\(([A-D])\)/)[1];
+                    const id = `${actId}-q${index}-opt${letter}`;
+                    const name = `${actId}-q${index}`;
+                    
+                    html += `
+                        <div class="custom-radio">
+                            <input type="radio" id="${id}" name="${name}" value="${letter}">
+                            <label for="${id}" class="text-gray-300">
+                                <span class="font-bold text-neon-blue mr-2">(${letter})</span> ${opt.replace(/^\([A-D]\)\s*/, '')}
+                            </label>
+                        </div>
+                    `;
+                });
+                
+                html += `</div></div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function renderWritingActivity(actId, data) {
+            const container = document.getElementById(`writing-${actId}`);
+            let html = '';
+            
+            data.forEach((item, index) => {
+                html += `
+                    <div class="mb-8 p-5 bg-gray-800/50 rounded-lg border border-gray-700" id="${actId}-q${index}-container">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="bg-gray-700 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold shrink-0">${index + 1}</span>
+                            <p class="text-white text-lg">${item.prompt}</p>
+                        </div>
+                        <textarea id="${actId}-text-${index}" rows="2" class="w-full p-3 rounded-lg text-white mb-3" placeholder="Type your sentence here..."></textarea>
+                        
+                        <div class="flex justify-end">
+                            <button onclick="revealModel('${actId}', ${index})" id="btn-reveal-${actId}-${index}" class="text-sm py-1 px-3 bg-gray-700 hover:bg-gray-600 text-white rounded transition-colors">Reveal Model Answer</button>
+                        </div>
+
+                        <div id="model-${actId}-${index}" class="hidden mt-4 pt-4 border-t border-gray-700">
+                            <p class="text-sm text-gray-400 mb-1">C1 Model Reference:</p>
+                            <p class="text-neon-green font-mono mb-3 bg-green-900/20 p-2 rounded">${item.model}</p>
+                            <p class="text-sm text-gray-300 mb-2">Self-Evaluation: Does your sentence use a noun clause correctly and match the prompt?</p>
+                            <div class="flex gap-2">
+                                <button onclick="markSelfEval('${actId}', ${index}, true)" id="btn-eval-true-${actId}-${index}" class="flex-1 py-2 border border-gray-600 text-gray-300 rounded hover:bg-green-900/30 hover:text-green-400 hover:border-green-500 transition-colors">Correct</button>
+                                <button onclick="markSelfEval('${actId}', ${index}, false)" id="btn-eval-false-${actId}-${index}" class="flex-1 py-2 border border-gray-600 text-gray-300 rounded hover:bg-red-900/30 hover:text-red-400 hover:border-red-500 transition-colors">Incorrect / Needs Work</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function navigate(direction) {
+            const sections = ['sec-intro', 'sec-act1', 'sec-act2', 'sec-act3', 'sec-act4', 'sec-act5', 'sec-act6', 'sec-results'];
+            
+            document.getElementById(sections[currentSection]).classList.add('hidden-section');
+            
+            currentSection += direction;
+            
+            if (currentSection < 1) currentSection = 1; // Don't go back to intro normally
+            if (currentSection > totalActivities) currentSection = totalActivities;
+
+            document.getElementById(sections[currentSection]).classList.remove('hidden-section');
+            window.scrollTo(0, 0);
+
+            // Update UI
+            document.getElementById('activity-indicator').textContent = `ACT ${currentSection} / ${totalActivities}`;
+            document.getElementById('progress-bar').style.width = `${(currentSection / totalActivities) * 100}%`;
+            
+            document.getElementById('btn-prev').disabled = currentSection === 1;
+            
+            if (currentSection === totalActivities) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('hidden');
+            }
+        }
+
+        function checkAndAdvance(actId) {
+            actChecked[actId] = true;
+            navigate(1);
+        }
+
+        function checkQuiz(actId) {
+            if (actChecked[actId]) return; // Prevent double checking
+            
+            let dataObj;
+            if (actId === 'act2') dataObj = dataAct2;
+            else if (actId === 'act4') dataObj = dataAct4;
+            else if (actId === 'act5') dataObj = dataAct5;
+            else if (actId === 'act6') dataObj = dataAct6;
+
+            let correctCount = 0;
+            const total = dataObj.length;
+
+            dataObj.forEach((item, index) => {
+                const name = `${actId}-q${index}`;
+                const inputs = document.querySelectorAll(`input[name="${name}"]`);
+                let answered = false;
+
+                inputs.forEach(input => {
+                    input.disabled = true; // Disable changes
+                    const label = document.querySelector(`label[for="${input.id}"]`);
+                    
+                    if (input.checked) {
+                        answered = true;
+                        if (input.value === item.ans) {
+                            correctCount++;
+                            label.classList.add('correct-answer');
+                        } else {
+                            label.classList.add('incorrect-answer');
+                        }
+                    }
+                    
+                    // Always show correct answer if they got it wrong or missed it
+                    if (input.value === item.ans && (!input.checked)) {
+                        label.classList.add('correct-answer');
+                        label.style.borderStyle = 'dashed'; // Indicate this was the correct one they missed
+                    }
+                });
+            });
+
+            // Calculate Score
+            const percentage = Math.round((correctCount / total) * 100);
+            scores[actId] = percentage;
+            actChecked[actId] = true;
+
+            // Update UI
+            const btn = document.getElementById(`btn-check-${actId}`);
+            btn.textContent = "Checked";
+            btn.classList.replace('bg-neon-blue', 'bg-gray-600');
+            btn.classList.replace('text-black', 'text-gray-300');
+            btn.classList.remove('hover:bg-cyan-300', 'shadow-neon-blue');
+            btn.disabled = true;
+
+            const feedback = document.getElementById(`feedback-${actId}`);
+            feedback.textContent = `Score: ${correctCount}/${total} (${percentage}%)`;
+            
+            if(percentage >= 80) feedback.classList.add('from-neon-green', 'to-green-400');
+            else if(percentage >= 60) feedback.classList.add('from-yellow-400', 'to-orange-400');
+            else feedback.classList.add('from-neon-red', 'to-red-500');
+        }
+
+        // --- Activity 3 Logic ---
+        let act3EvalScores = new Array(15).fill(null);
+
+        function revealModel(actId, index) {
+            const textInput = document.getElementById(`${actId}-text-${index}`);
+            if (textInput.value.trim() === "") {
+                // Show temporary warning logic instead of alert
+                const btn = document.getElementById(`btn-reveal-${actId}-${index}`);
+                const origText = btn.textContent;
+                btn.textContent = "Write sentence first!";
+                btn.classList.replace('bg-gray-700', 'bg-red-900');
+                setTimeout(() => {
+                    btn.textContent = origText;
+                    btn.classList.replace('bg-red-900', 'bg-gray-700');
+                }, 2000);
+                return;
+            }
+            textInput.disabled = true;
+            document.getElementById(`model-${actId}-${index}`).classList.remove('hidden');
+            document.getElementById(`btn-reveal-${actId}-${index}`).classList.add('hidden');
+            
+            checkAllAct3Revealed();
+        }
+
+        function markSelfEval(actId, index, isCorrect) {
+            act3EvalScores[index] = isCorrect ? 1 : 0;
+            
+            const btnTrue = document.getElementById(`btn-eval-true-${actId}-${index}`);
+            const btnFalse = document.getElementById(`btn-eval-false-${actId}-${index}`);
+            
+            // Reset styles
+            btnTrue.className = "flex-1 py-2 border border-gray-600 text-gray-300 rounded hover:bg-green-900/30 hover:text-green-400 hover:border-green-500 transition-colors";
+            btnFalse.className = "flex-1 py-2 border border-gray-600 text-gray-300 rounded hover:bg-red-900/30 hover:text-red-400 hover:border-red-500 transition-colors";
+            
+            // Apply active styles
+            if(isCorrect) {
+                btnTrue.classList.replace('border-gray-600', 'border-neon-green');
+                btnTrue.classList.replace('text-gray-300', 'text-neon-green');
+                btnTrue.classList.add('bg-green-900/20');
+            } else {
+                btnFalse.classList.replace('border-gray-600', 'border-neon-red');
+                btnFalse.classList.replace('text-gray-300', 'text-neon-red');
+                btnFalse.classList.add('bg-red-900/20');
+            }
+
+            checkAllAct3Revealed();
+        }
+
+        function checkAllAct3Revealed() {
+            // Check if all are either scored or at least the modal is open (we require them to click correct/incorrect)
+            const allScored = act3EvalScores.every(score => score !== null);
+            if (allScored && !actChecked['act3']) {
+                document.getElementById('btn-check-act3').classList.remove('hidden');
+            }
+        }
+
+        function finalizeSelfEval(actId) {
+            const correctCount = act3EvalScores.filter(s => s === 1).length;
+            const total = 15;
+            const percentage = Math.round((correctCount / total) * 100);
+            
+            scores[actId] = percentage;
+            actChecked[actId] = true;
+
+            const btn = document.getElementById(`btn-check-${actId}`);
+            btn.textContent = "Evaluation Submitted";
+            btn.classList.replace('bg-neon-blue', 'bg-gray-600');
+            btn.classList.replace('text-black', 'text-gray-300');
+            btn.classList.remove('hover:bg-cyan-300', 'shadow-neon-blue');
+            btn.disabled = true;
+
+            const feedback = document.getElementById(`feedback-${actId}`);
+            feedback.textContent = `Self-Evaluation Score: ${correctCount}/${total} (${percentage}%)`;
+            feedback.classList.add('from-neon-purple', 'to-blue-400');
+
+            // Disable eval buttons
+            act3EvalScores.forEach((_, index) => {
+                 document.getElementById(`btn-eval-true-${actId}-${index}`).disabled = true;
+                 document.getElementById(`btn-eval-false-${actId}-${index}`).disabled = true;
+            });
+        }
+
+        // --- Timer Logic ---
+        function startTimer() {
+            if (timerRunning) return;
+            timerRunning = true;
+            const btn = document.getElementById('btn-start-timer');
+            btn.textContent = "RUNNING";
+            btn.classList.replace('bg-neon-red', 'bg-gray-600');
+            btn.classList.replace('hover:bg-red-600', 'hover:bg-gray-500');
+            btn.disabled = true;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer-display').classList.add('animate-pulse', 'text-red-600');
+                    // Automatically check answers if time is up and not checked yet
+                    if(!actChecked['act4']) checkQuiz('act4');
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const s = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${m}:${s}`;
+        }
+
+        // --- Results Logic ---
+        function showResults() {
+            // Force check any unchecked sections (give 0 for unanswered)
+            ['act2', 'act4', 'act5', 'act6'].forEach(id => {
+                if(!actChecked[id]) checkQuiz(id);
+            });
+            if(!actChecked['act3']) finalizeSelfEval('act3');
+
+            // Hide everything else, show results
+            document.getElementById('nav-footer').classList.add('hidden');
+            const sections = ['sec-intro', 'sec-act1', 'sec-act2', 'sec-act3', 'sec-act4', 'sec-act5', 'sec-act6'];
+            sections.forEach(sec => document.getElementById(sec).classList.add('hidden-section'));
+            
+            document.getElementById('sec-results').classList.remove('hidden-section');
+            window.scrollTo(0, 0);
+
+            // Calculate overall
+            // Act 1 is lesson (100%), Act 3 is self-eval. We'll average 2, 3, 4, 5, 6.
+            const totalScore = Math.round((scores.act2 + scores.act3 + scores.act4 + scores.act5 + scores.act6) / 5);
+            
+            document.getElementById('final-student-name').textContent = `Cadet: ${userData.name} | Date: ${userData.date}`;
+            const scoreDisplay = document.getElementById('final-score-display');
+            scoreDisplay.textContent = `${totalScore}%`;
+            
+            if(totalScore >= 80) scoreDisplay.classList.add('text-neon-green');
+            else if(totalScore >= 60) scoreDisplay.classList.add('text-yellow-400');
+            else scoreDisplay.classList.add('text-neon-red');
+
+            drawChart();
+            generateRecommendations();
+        }
+
+        function drawChart() {
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            
+            // Set global font color for Chart.js
+            Chart.defaults.color = '#9ca3af';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Grammar (Act 2)', 'Writing (Act 3)', 'Reading (Act 4)', 'Listening A (Act 5)', 'Listening B (Act 6)'],
+                    datasets: [{
+                        label: 'Score Percentage',
+                        data: [scores.act2, scores.act3, scores.act4, scores.act5, scores.act6],
+                        backgroundColor: [
+                            'rgba(188, 19, 254, 0.6)', // Purple
+                            'rgba(0, 243, 255, 0.6)',  // Blue
+                            'rgba(0, 255, 102, 0.6)',  // Green
+                            'rgba(255, 165, 0, 0.6)',  // Orange
+                            'rgba(255, 0, 60, 0.6)'    // Red
+                        ],
+                        borderColor: [
+                            '#bc13fe', '#00f3ff', '#00ff66', '#ffa500', '#ff003c'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function generateRecommendations() {
+            const recs = [];
+            
+            // Analyze Grammar (Act 2)
+            if (scores.act2 < 70) recs.push("Review noun clause syntax: Pay close attention to statement word order (Subject + Verb) inside clauses, rather than question word order.");
+            else recs.push("Excellent grasp of noun clause structures. Continue practicing complex sentence diagramming to maintain this proficiency.");
+
+            // Analyze Writing (Act 3)
+            if (scores.act3 < 70) recs.push("Writing practice needed: Focus on integrating 'wh-' words and 'that' seamlessly into complex sentences without creating fragments.");
+            else recs.push("Strong self-evaluated writing skills demonstrated. Try incorporating noun clauses into academic essays for further mastery.");
+
+            // Analyze Reading (Act 4)
+            if (scores.act4 < 70) recs.push("Reading Comprehension: Work on identifying vocabulary in context and skimming for main ideas under time constraints (TOEFL ITP pacing).");
+            else recs.push("High reading comprehension under time pressure. Maintain this by reading C1/C2 level academic journals regularly.");
+
+            // Analyze Listening (Act 5 & 6)
+            const avgListening = (scores.act5 + scores.act6) / 2;
+            if (scores.act5 < 70) recs.push("Listening Part A: Practice identifying context and location from short conversational cues. Focus on idiomatic expressions.");
+            if (scores.act6 < 70) recs.push("Listening Part B: Review causative verbs (make, have, get) and the nuances between 'used to' and 'be used to'.");
+            if (avgListening >= 80) recs.push("Exceptional listening skills. You successfully identified nuance, idiom, and grammatical structure in spoken English.");
+
+            // Add general C1 tips to reach 8 recommendations
+            const generalTips = [
+                "Immerse yourself in native-level podcasts without subtitles to improve spontaneous listening comprehension.",
+                "Expand active vocabulary by learning collocations and phrasal verbs related to academic and professional fields.",
+                "Practice speaking by summarizing long, complex articles out loud to build fluency and structural accuracy.",
+                "Analyze scientific or technical texts to see how noun clauses are utilized to convey objective facts.",
+                "Take full-length, timed practice tests to build stamina for official examinations like the TOEFL ITP."
+            ];
+
+            while(recs.length < 8 && generalTips.length > 0) {
+                recs.push(generalTips.shift());
+            }
+
+            const ul = document.getElementById('recommendations-list');
+            ul.innerHTML = '';
+            recs.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                ul.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
